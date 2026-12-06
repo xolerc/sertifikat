@@ -77,7 +77,7 @@ def wrap(text: str, max_chars: int = 48):
 
 def text_el(x, y, content, size=20, fill="#1b2c4b", weight=400,
             anchor="middle", spacing=0, italic=False,
-            family='Georgia, "Times New Roman", serif', opacity=1):
+            family='Georgia, serif', opacity=1):
     esc = html.escape(str(content), quote=True)
     style = "italic" if italic else "normal"
     return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" fill="{fill}" '
@@ -89,18 +89,17 @@ def text_el(x, y, content, size=20, fill="#1b2c4b", weight=400,
 def build_svg(name, course, issuer, date, lang, serial) -> str:
     tr = TEXT[lang]
     name = name.strip()
-    issuer = issuer.strip()
+    issuer = issuer.strip() or ("xolerc · ta'lim markazi" if lang == "uz" else "xolerc · training center")
     serial = serial.strip()
     lines = wrap(course)
     name_size = 44 if len(name) > 26 else 52 if len(name) > 18 else 62
-    shift = max(0, (len(lines) - 2) * 36)
 
     course_lines = "\n  ".join(
-        text_el(600, 468 + i * 36, line, size=25, weight=700)
+        text_el(600, 452 + i * 32, line, size=24, weight=700)
         for i, line in enumerate(lines)
     )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{tr["title"]}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" xml:lang="{lang}" role="img" aria-label="{tr["title"]}">
   <defs>
     <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#c9a227" opacity=".16"/>
@@ -131,16 +130,16 @@ def build_svg(name, course, issuer, date, lang, serial) -> str:
   <path d="M360 352 H840" stroke="#c9a227" stroke-width="1.2" opacity=".8"/>
   {text_el(600, 410, tr["course_intro"], size=17, fill="#6d6046", family="Arial, Helvetica, sans-serif")}
   {course_lines}
-  <g transform="translate(600, {628 + shift})">
+  <g transform="translate(600, 628)">
     <circle r="48" fill="#fffdf6" stroke="#c9a227" stroke-width="2"/>
     <circle r="40" fill="none" stroke="#16294a" stroke-width="1" opacity=".55"/>
     {text_el(0, 2, "✦", size=24, fill="#c9a227")}
-    {text_el(0, 22, tr["seal"], size=8.5, fill="#16294a", spacing=1.2, weight=700, family="Arial, Helvetica, sans-serif")}
+    {text_el(0, 24, "XOLERC", size=11, fill="#16294a", spacing=1.4, weight=700, family="Arial, Helvetica, sans-serif")}
   </g>
-  <path d="M150 {708 + shift} H440 M760 {708 + shift} H1050" stroke="#1b2c4b" stroke-width="1" opacity=".65"/>
-  {text_el(150, 732 + shift, tr["signature"], size=15, anchor="start", fill="#6d6046", family="Arial, Helvetica, sans-serif")}
-  {text_el(1050, 732 + shift, issuer, size=19, anchor="end", weight=700, fill="#16294a")}
-  {text_el(1050, 752 + shift, tr["issuer"], size=12, anchor="end", fill="#6d6046", family="Arial, Helvetica, sans-serif")}
+  <path d="M150 708 H440 M760 708 H1050" stroke="#1b2c4b" stroke-width="1" opacity=".65"/>
+  {text_el(150, 732, tr["signature"], size=15, anchor="start", fill="#6d6046", family="Arial, Helvetica, sans-serif")}
+  {text_el(1050, 732, issuer, size=19, anchor="end", weight=700, fill="#16294a")}
+  {text_el(1050, 752, tr["issuer"], size=12, anchor="end", fill="#6d6046", family="Arial, Helvetica, sans-serif")}
   <path d="M70 780 H1130" stroke="#c9a227" stroke-width="1" opacity=".55"/>
   {text_el(70, 801, f'{tr["serial"]}: {serial}', size=12.5, anchor="start", fill="#6d6046", family="Arial, Helvetica, sans-serif")}
   {text_el(1130, 801, f'{tr["date"]}: {date} · github.com/xolerc', size=12.5, anchor="end", fill="#6d6046", family="Arial, Helvetica, sans-serif")}
@@ -148,16 +147,32 @@ def build_svg(name, course, issuer, date, lang, serial) -> str:
 '''
 
 
+def valid_date(value: str) -> str:
+    if not value:
+        return value
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("sana YYYY-MM-DD ko'rinishida bo'lishi kerak")
+    return value
+
+
 def main():
-    p = argparse.ArgumentParser(description="SVG sertifikat yaratish")
+    p = argparse.ArgumentParser(description="SVG sertifikat yaratish (Python 3.8+)")
     p.add_argument("--name", default="Xoleric")
     p.add_argument("--course", default="Frontend dasturlash: HTML, CSS, JavaScript va React asoslari")
     p.add_argument("--issuer", default="xolerc · ta'lim markazi")
-    p.add_argument("--date", default="", help="YYYY-MM-DD (bo'sh bo'lsa bugun)")
+    p.add_argument("--date", default="", type=valid_date, help="YYYY-MM-DD (bo'sh bo'lsa bugun)")
     p.add_argument("--lang", choices=("uz", "en"), default="uz")
     p.add_argument("--serial", default="")
     p.add_argument("--out", default="output/sertifikat.svg")
     args = p.parse_args()
+
+    limits = {"name": (args.name, 34), "course": (args.course, 160),
+              "issuer": (args.issuer, 50), "serial": (args.serial, 24)}
+    for field, (value, limit) in limits.items():
+        if len(value) > limit:
+            p.error(f"--{field} {limit} belgidan oshmasligi kerak")
 
     serial = args.serial or new_serial()
     date = format_date(args.date, args.lang)

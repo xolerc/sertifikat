@@ -53,13 +53,15 @@
           </label>
         </div>
 
-        <label class="field">
-          <span>Sertifikat raqami</span>
+        <div class="field">
+          <label for="serial"><span>Sertifikat raqami</span></label>
           <div class="with-button">
             <input id="serial" name="serial" maxlength="24" placeholder="XLR-2026-XXXX">
             <button type="button" class="icon-btn" id="regen" title="Yangi raqam yaratish" aria-label="Yangi raqam yaratish">↻</button>
           </div>
-        </label>
+        </div>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
 
         <div class="actions">
           <button type="button" class="btn btn-primary" id="download-png">PNG yuklab olish</button>
@@ -76,7 +78,7 @@
         <span class="dot"></span> Jonli ko'rinish
         <span class="stage-meta">1200 × 850 · A4 landshaft</span>
       </div>
-      <div class="preview" id="preview" aria-live="polite"></div>
+      <div class="preview" id="preview"></div>
       <p class="stage-foot">Tayyor sertifikatni <code>output/</code> papkasida ham topishingiz mumkin.</p>
     </main>
   </div>
