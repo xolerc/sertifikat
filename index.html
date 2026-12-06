@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sertifikat generatori — ism, kurs va sana kiritib, chiroyli sertifikat yaratish.">
+  <title>Sertifikat generatori · xolerc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="panel">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">S</div>
+        <div>
+          <p class="eyebrow">xolerc · tools</p>
+          <h1>Sertifikat<br>generatori</h1>
+        </div>
+      </header>
+
+      <p class="intro">Ma'lumotlaringizni kiriting — sertifikat darhol ko'rib chiqiladi va yuklab olinadi.</p>
+
+      <form id="form" autocomplete="off">
+        <label class="field">
+          <span>Kimga beriladi</span>
+          <input id="name" name="name" value="Xoleric" maxlength="34" required placeholder="Ism familiya">
+        </label>
+
+        <label class="field">
+          <span>Kurs / saboq nomi</span>
+          <textarea id="course" name="course" rows="3" maxlength="160" required placeholder="Masalan: Frontend dasturlash asoslari">Frontend dasturlash: HTML, CSS, JavaScript va React asoslari</textarea>
+        </label>
+
+        <label class="field">
+          <span>Beruvchi tashkilot</span>
+          <input id="issuer" name="issuer" value="xolerc · ta'lim markazi" maxlength="50" placeholder="Tashkilot nomi">
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>Sana</span>
+            <input id="date" name="date" type="date">
+          </label>
+          <label class="field">
+            <span>Til</span>
+            <select id="lang" name="lang">
+              <option value="uz">O'zbekcha</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Sertifikat raqami</span>
+          <div class="with-button">
+            <input id="serial" name="serial" maxlength="24" placeholder="XLR-2026-XXXX">
+            <button type="button" class="icon-btn" id="regen" title="Yangi raqam yaratish" aria-label="Yangi raqam yaratish">↻</button>
+          </div>
+        </label>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="download-png">PNG yuklab olish</button>
+          <button type="button" class="btn" id="download-svg">SVG yuklab olish</button>
+          <button type="button" class="btn btn-ghost" id="print">Chop etish / PDF</button>
+        </div>
+      </form>
+
+      <p class="hint">Barcha ma'lumotlar faqat sizning brauzeringizda qayta ishlanadi — hech qayerga yuborilmaydi.</p>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-head">
+        <span class="dot"></span> Jonli ko'rinish
+        <span class="stage-meta">1200 × 850 · A4 landshaft</span>
+      </div>
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <p class="stage-foot">Tayyor sertifikatni <code>output/</code> papkasida ham topishingiz mumkin.</p>
+    </main>
+  </div>
+
+  <div id="print-area" aria-hidden="true"></div>
+  <script src="app.js"></script>
+</body>
+</html>
